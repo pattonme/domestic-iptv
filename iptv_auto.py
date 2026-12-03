@@ -266,7 +266,8 @@ def main():
         hit_urls = set(u for u, ms in hit)
         extra = [(u, 0) for u in furls if u not in hit_urls]
         if fname in final:
-            final[fname]["urls"] = (hit + extra)[:MAX_PER_CHANNEL]
+            # 保底线路（国内实测可用）优先排前，避免盒子先试海外302线路
+            final[fname]["urls"] = (extra + hit)[:MAX_PER_CHANNEL]
         else:
             final[fname] = {"cat": fcat, "urls": extra[:MAX_PER_CHANNEL]}
         log.append("  保底频道 %s: %d 条" % (fname, len(final[fname]["urls"])))
