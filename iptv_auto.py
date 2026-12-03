@@ -262,8 +262,9 @@ def main():
         final[n] = {"cat": classify(n)[0], "urls": lines[:MAX_PER_CHANNEL]}
     # 强制补入用户指定频道（CCTV1 / 新闻），确保每天自动更新都在
     for fname, fcat, furls in FORCE_CHANNELS:
-        hit = [u for u, ms in final.get(fname, {}).get("urls", [])]
-        extra = [(u, 0) for u in furls if u not in hit]
+        hit = [(u, ms) for u, ms in final.get(fname, {}).get("urls", [])]
+        hit_urls = set(u for u, ms in hit)
+        extra = [(u, 0) for u in furls if u not in hit_urls]
         if fname in final:
             final[fname]["urls"] = (hit + extra)[:MAX_PER_CHANNEL]
         else:
