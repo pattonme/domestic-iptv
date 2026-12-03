@@ -42,6 +42,17 @@ SOURCES = [
     {"name": "CCSH(备)", "api": "CCSH/IPTV/live_lite.m3u", "fmt": "m3u",
      "urls": ["https://gh-proxy.com/raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u"]},
 ]
+# 用户指定必留频道：固定线路保底（上游缺失/失效也写入，2026-12-03 实测可用）
+FORCE_CHANNELS = [
+    ("CCTV1", "央视中文", [
+        "http://222.169.85.8:9901/tsfile/live/0001_1.m3u8",
+        "http://74.91.26.218:82/live/cctv1hd.m3u8",
+    ]),
+    ("新闻", "央视中文", [
+        "http://124.228.160.3:9901/tsfile/live/0013_1.m3u8",
+        "http://222.169.85.8:9901/tsfile/live/0013_1.m3u8",
+    ]),
+]
 OUTPUT_FILE = "playlist.m3u8"
 REPORT_FILE = "maintenance_report.json"
 THREADS = 16
@@ -249,6 +260,15 @@ def main():
     for n, lines in merged.items():
         lines.sort(key=lambda x: x[1])
         final[n] = {"cat": classify(n)[0], "urls": lines[:MAX_PER_CHANNEL]}
+    # 强制补入用户指定频道（CCTV1 / 新闻），确保每天自动更新都在
+    for fname, fcat, furls in FORCE_CHANNELS:
+        hit = [u for u, ms in final.get(fname, {}).get("urls", [])]
+        extra = [(u, 0) for u in furls if u not in hit]
+        if fname in final:
+            final[fname]["urls"] = (hit + extra)[:MAX_PER_CHANNEL]
+        else:
+            final[fname] = {"cat": fcat, "urls": extra[:MAX_PER_CHANNEL]}
+        log.append("  保底频道 %s: %d 条" % (fname, len(final[fname]["urls"])))
     if not final:
         log.append("❌ 无可用频道，放弃更新"); print("\n".join(log)); return False
     # 安全线：可用频道骤降超 40% 视为异常，放弃覆盖
