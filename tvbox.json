@@ -1,0 +1,14 @@
+{
+  "urls": {
+    "live": "https://fastly.jsdelivr.net/gh/pattonme/domestic-iptv@main/playlist.m3u8"
+  },
+  "lives": [
+    {
+      "name": "国内IPTV",
+      "type": 3,
+      "url": "https://fastly.jsdelivr.net/gh/pattonme/domestic-iptv@main/playlist.m3u8",
+      "logo": "",
+      "searchable": 1
+    }
+  ]
+}
