@@ -1,13 +1,24 @@
-全自动IPTV播放列表（国内主流频道）
+# 国内 IPTV 订阅
 
-核心特性：
-- 全自动拉取+校验+优选，无需手动维护
-- 每日早1点、晚1点自动更新
-- 支持所有m3u8播放器（VLC/PotPlayer/电视盒子）
+ daily 自动更新 · 央视 + 各省卫视 + 湖南
 
-播放器直接使用的链接：
-https://raw.githubusercontent.com/pattonme/domestic-iptv/main/playlist.m3u8
+## 订阅地址（复制到播放器）
 
+```
+https://fastly.jsdelivr.net/gh/pattonme/domestic-iptv@main/playlist.m3u8
+```
 
+盒子输地址太麻烦？扫码：
 
-注意：仅作学习交流，请勿商用
+![订阅二维码](订阅二维码.png)
+
+## 频道
+CCTV1 / 5 / 8 / 13新闻 + 湖南卫视 + 各省卫视
+
+## 备用地址（上面失效时用）
+```
+https://cdn.jsdelivr.net/gh/pattonme/domestic-iptv@main/playlist.m3u8
+https://ghfast.top/https://raw.githubusercontent.com/pattonme/domestic-iptv/main/playlist.m3u8
+```
+
+> 仅学习交流，请勿商用
