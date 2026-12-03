@@ -36,6 +36,11 @@ SOURCES = [
               "https://gh-proxy.com/raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.txt"]},
     {"name": "suxuang(备)", "api": "suxuang/myIPTV/ipv4.m3u", "fmt": "m3u",
      "urls": ["https://gh-proxy.com/raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"]},
+    {"name": "bestfan-央视(备)", "api": "best-fan/iptv-sources/cn_cctv_status.m3u8", "fmt": "m3u",
+     "urls": ["https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv_status.m3u8",
+              "https://gh-proxy.com/raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv_status.m3u8"]},
+    {"name": "CCSH(备)", "api": "CCSH/IPTV/live_lite.m3u", "fmt": "m3u",
+     "urls": ["https://gh-proxy.com/raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u"]},
 ]
 OUTPUT_FILE = "playlist.m3u8"
 REPORT_FILE = "maintenance_report.json"
@@ -44,8 +49,8 @@ TIMEOUT = 9
 MAX_PER_CHANNEL = 2     # 主+备
 
 # ============ 过滤规则 ============
-FOREIGN = ["CGTN", "DOC", "英语", "法语", "西语", "阿语", "俄语", "日语", "韩语", "World", "News"]
-EXCLUDE = ["国际", "4K"]  # 国际/4K 频道不要：老盒子播不动，用户规则只要省级普通话台
+FOREIGN = ["CGTN", "DOC", "纪录", "英语", "法语", "西语", "阿语", "俄语", "日语", "韩语", "World", "News"]
+EXCLUDE = ["4K", "卫视国际"]  # 4K 老盒子播不动；"国际"单字不排除（CCTV-4中文国际是中文台）
 CCTV_KEEP = re.compile(r"^CCTV-?\s*\d", re.I)
 PROVINCES = [
     "湖南卫视", "北京卫视", "天津卫视", "上海卫视", "东方卫视", "重庆卫视",
@@ -67,7 +72,8 @@ def classify(name):
     n = name.strip(); nl = n.lower()
     if n.upper().startswith("CGTN"):
         return None, "央视外语台"
-    if any(t.lower() in nl for t in FOREIGN) and not CCTV_KEEP.match(n):
+    # 外语/纪录关键词优先：即使带 CCTV 台号也排除（如 CCTV-9纪录）
+    if any(t.lower() in nl for t in FOREIGN):
         return None, "央视外语台"
     if any(t in n for t in EXCLUDE):
         return None, "国际/4K频道"
@@ -140,6 +146,16 @@ def probe(name, url):
             status = r.status; body = r.read(4096)
         text = body.decode("utf-8", "replace")
         is_pl = "#EXTM3U" in text[:300] or "#EXTINF" in text[:300]
+        # 假活源识别：HTTP 200 但返回错误文本（sign error / channel not exist 等）
+        BAD_TEXT = ["sign error", "not exist", "channel is not", "forbidden", "无权限",
+                    "不存在", "error\":", "error':", "<html", "<!doctype"]
+        if not is_pl:
+            low = text[:200].lower()
+            if any(b.lower() in low for b in BAD_TEXT):
+                return None
+            # 非文本也非二进制流（FLV/TS）视为可疑
+            if not (body[:1] in (b"F", b"G") or body[:4] == b"FLV\x01"):
+                return None
         if status not in (200, 206):
             return None
         ms = int((time.time() - t0) * 1000)
